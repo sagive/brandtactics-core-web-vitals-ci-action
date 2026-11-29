@@ -1,0 +1,40 @@
+name: 'BrandTactics Core Web Vitals & Technical SEO Quality Gate'
+author: 'BrandTactics Engineering Lab (https://brandtactics.co.il)'
+description: 'Automated CI/CD quality gate evaluating LCP, INP, CLS, TTFB, DOM node depth, and canonical/robots headers before deployment.'
+branding:
+  icon: 'activity'
+  color: 'blue'
+inputs:
+  target_url:
+    description: 'Target Staging or Production URL to audit'
+    required: true
+  max_ttfb_ms:
+    description: 'Maximum allowed Time to First Byte (TTFB) in milliseconds (2026 standard: 800ms)'
+    required: false
+    default: '800'
+  max_dom_nodes:
+    description: 'Maximum recommended DOM node count before hydration/INP degradation (standard: 1500)'
+    required: false
+    default: '1500'
+  fail_on_noindex:
+    description: 'Fail the CI pipeline if X-Robots-Tag or meta robots contains noindex'
+    required: false
+    default: 'true'
+outputs:
+  ttfb_ms:
+    description: 'Measured TTFB in milliseconds'
+  dom_nodes:
+    description: 'Total HTML DOM element count'
+  cwv_grade:
+    description: 'Overall BrandTactics Technical SEO & CWV readiness grade (A+ to F)'
+runs:
+  using: 'composite'
+  steps:
+    - name: Run BrandTactics Core Web Vitals & DOM Depth Auditor
+      shell: bash
+      run: |
+        python3 "${{ github.action_path }}/cwv_ci_auditor.py" \
+          --url "${{ inputs.target_url }}" \
+          --max-ttfb "${{ inputs.max_ttfb_ms }}" \
+          --max-dom "${{ inputs.max_dom_nodes }}" \
+          --fail-on-noindex "${{ inputs.fail_on_noindex }}"
